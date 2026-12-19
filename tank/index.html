@@ -57,13 +57,13 @@ aside h3{font-size:15px;margin:0}aside p{margin:0 0 14px;color:#acbcc3;font-size
 <div id="modal" hidden><div class="dialog"><h2 id="result"></h2><p id="detail"></p><nav><button id="resume" class="hot">继续</button><button id="return">返回车库</button></nav></div></div></div>
 <div class="row" id="tip"><span id="status"></span><span id="mapInfo"></span></div>
 <div id="load"></div><div id="pads"><div class="pad" id="movePad"><b id="moveKnob"></b><span>移动</span></div><button id="skillPad">特殊武器</button><div class="pad" id="aimPad"><b id="aimKnob"></b><span>瞄准 · 长按连射</span></div></div>
-<div id="touchHelp">左摇杆移动，右摇杆拖动瞄准，按住连射。推荐横屏。<br>同机双人时，橙方需外接键盘。</div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
+<div id="touchHelp">左摇杆移动，右摇杆拖动瞄准，按住连射。推荐横屏。<br>双人合作自动配电脑队友，外接键盘可接管橙方。</div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
 <details><summary>车型、武器与胜负规则</summary>
 汲能坦每次主炮击中敌车恢复 9 点生命，上限 140。脉冲坦每次主炮命中让对方主炮装填延长 0.16 秒。<br>冰冻坦首击减速 20% 持续 0.6 秒，2.5 秒内再中一发主炮则冻结 0.85 秒，期间不能移动、开炮或使用特殊武器。解冻后 2 秒免疫冰冻和减速，仍会受伤。护盾坦脱战 4 秒后每秒恢复 10 护盾，最多 40。弹射坦每次反弹多打 14 点伤害，三次反弹可打 72 点，小心自伤。速射坦适合持续压制。<br>喷火坦直线持续灼烧，遇墙截止。无人机坦瞄准敌人方向发射，三机越墙追踪，出现落点圈后可走位躲避。敌方弹丸和火焰能击落无人机。霰弹坦近距离三发齐射，狙击坦可预览更长弹道。<br>
 场上拾取彩色补给，使用右键或 I 发动。每次拾取可用两次，新的补给替换旧武器。<br>
 L 激光　瞬间沿直线命中，遇墙停止。S 散弹　扇形发射五枚小弹。M 导弹　追踪最近敌人，碰墙后停止追踪。X 地雷　原地布设，0.8 秒后生效。<br>
 每发普通炮弹最多反弹三次，第四次撞墙消失。反弹后可命中自己。弹丸相撞一起爆炸，激光和地雷不参与对消。合作模式队友免伤。<br>
-无人机坦、霰弹坦和狙击坦血条下方显示装填进度。<br>闯关模式击败当前对手即可晋级，共六关，第六关也可直接挑战。双人合作为两人对两台电脑，存活一人也能继续战斗。对战与合作先赢三局获胜。</details></section>
+无人机坦、霰弹坦和狙击坦血条下方显示装填进度。<br>闯关模式击败当前对手即可晋级，共六关，第六关也可直接挑战。双人合作默认由电脑控制橙方队友，按方向键或 J、K、L、I 即可接管，按 P 交还电脑。蓝橙联队对战两台电脑，存活一人也能继续战斗。对战与合作先赢三局获胜。</details></section>
 <aside>
 <div><h3>对战模式</h3><div class="group" id="mode"></div></div>
 <div id="pick"><select id="stagePick" aria-label="选择关卡"></select></div>
@@ -85,6 +85,8 @@ let setting={mode:0,layout:0,maps:0,tank0:0,tank1:1},cols,rows,grid,walls,unit,o
 const V=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 let level=1,unlocked=1,items=[],mines=[],lasers=[],pickupTime=0,mapId=0,seed=0,lan=null,remote=[0,3142,0],pending=0
 const special=['普通炮','激光','散弹','导弹','地雷'],symbol=['','L','S','M','X'],tints=['','#ff639d','#ffcf54','#a3e553','#c190ff']
+let humanMate=false
+const botMate=()=>setting.mode===2&&!humanMate
 const coop=()=>setting.mode===2||setting.mode===4
 const online=()=>setting.mode===3||setting.mode===4
 const guest=()=>lan?.seat===1
@@ -199,7 +201,7 @@ function controls(){
  $('shell').className=phase==='garage'?'':'playing'
  $('specs').textContent=tanks.slice(0,2).map(t=>classes[t.type]+'　'+spec[t.type].hp+' HP　'+t.speed+' 格/秒\n'+guide[t.type]).join('\n')
  $('mapInfo').textContent=(setting.layout?'随机':sizes[setting.maps][2])+'　'+cols+' × '+rows
- $('duo').hidden=!setting.mode||online();$('orange').textContent=setting.mode?'橙方装甲':'电脑装甲'
+ $('duo').hidden=!setting.mode||online();$('orange').textContent=botMate()?'橙方队友 · 电脑补位':setting.mode?'橙方装甲':'电脑装甲'
  $('pick').hidden=setting.mode!==0;stages()
  for(const id in setting)Array.from($(id).children).forEach((b,n)=>{b.disabled=guest()||phase!=='garage'||!!lan&&id==='mode'&&n<3;b.className=setting[id]===n?'on':''})
  $('go').disabled=guest()||phase!=='garage'||online()&&!lan?.paired
@@ -212,13 +214,13 @@ function updateHud(){
  $('skillPad').disabled=!me.ammo
  $('score').textContent=setting.mode===0?(level===6?'零界':'关 '+level):score.join(' : ')
  for(const p of tanks.slice(0,2)){
-  $('p'+p.i).textContent=(p.i?(setting.mode?'P2':'电脑'):'P1')+' · '+classes[p.type]
+  $('p'+p.i).textContent=(p.i?(botMate()?'友军AI':setting.mode?'P2':'电脑'):'P1')+' · '+classes[p.type]
   $('hp'+p.i).textContent=Math.ceil(p.hp)+' HP'
   $('bar'+p.i).style.width=Math.max(0,p.hp/spec[p.type].hp*100)+'%'
  }
- $('load').textContent=tanks.map(p=>(p.i>=2?'敌'+(p.i-1):p.i?(setting.mode?'橙':'电脑'):'蓝')+(p.i>=2?'·'+classes[p.type]:'')+'　'+(!p.hp?'已击毁':special[p.weapon]+(p.ammo?' ×'+p.ammo:''))).join('　　 ')
+ $('load').textContent=tanks.map(p=>(p.i>=2?'敌'+(p.i-1):p.i?(botMate()?'队友AI':setting.mode?'橙':'电脑'):'蓝')+(p.i>=2?'·'+classes[p.type]:'')+'　'+(!p.hp?'已击毁':special[p.weapon]+(p.ammo?' ×'+p.ammo:''))).join('　　 ')
 }
-for(const [id,options] of Object.entries({mode:['单人闯关','同机对战','双人合作'],layout:['经典','随机'],maps:['简易','中等','大型'],tank0:classes,tank1:classes})){
+for(const [id,options] of Object.entries({mode:['单人闯关','同机对战','双人合作 · 自动补位'],layout:['经典','随机'],maps:['简易','中等','大型'],tank0:classes,tank1:classes})){
  options.forEach((name,n)=>{
   const b=document.createElement('button');b.textContent=id.startsWith('tank')&&n>=2?name.slice(0,-1):name
    if(id.startsWith('tank'))b.title=name+' · '+guide[n]
@@ -230,17 +232,19 @@ for(const [id,options] of Object.entries({mode:['单人闯关','同机对战','�
  })
 }
 function garage(){
+ humanMate=false
  phase='garage';score=[0,0];round=0;reset()
  $('modal').hidden=true;$('pause').disabled=true;$('pause').textContent='暂停'
- $('status').textContent=setting.mode===0&&level===6?'最终关 · 零界　｜　全速机动 · 多次反弹 · 预判拦截':'车库预览　·　选择地图和双方坦克后开始'
+ $('status').textContent=botMate()?'2 对 2　·　你控制蓝方，电脑控制橙方队友':setting.mode===0&&level===6?'最终关 · 零界　｜　全速机动 · 多次反弹 · 预判拦截':'车库预览　·　选择地图和双方坦克后开始'
  if(!lan)$('room').hidden=true
 }
 function start(){
  if(guest()||online()&&!lan?.paired)return
- unlock();score=[0,0];round=0;next()
+ humanMate=false;unlock();score=[0,0];round=0;next()
 }
 function next(){
  const preview=phase==='garage';phase='count';reset(preview?seed:undefined);round++;count=1.8;$('modal').hidden=true;$('pause').disabled=false
+ if(setting.mode===2){mateStatus();return}
  $('status').textContent=setting.mode===0?'第 '+level+' 关 / 6　·　'+(level===6?'零界　最终决战':'击败电脑晋级'):(coop()?'蓝橙联队 vs 紫红军团':'蓝方 vs 橙方')+'　·　先赢 3 局'
 }
 function modal(title,desc,text,fn){
@@ -255,7 +259,20 @@ function pause(){
 }
 $('back').onclick=$('return').onclick=garage;$('go').onclick=start;$('pause').onclick=pause
 $('audio').onclick=()=>{unlock();sound=!sound;$('audio').textContent='声音 '+(sound?'开':'关');tone(560,880)}
+function mateStatus(){
+ $('status').textContent=botMate()?'橙方 AI 补位 · 方向键接管 · 先赢 3 局':'橙方真人 · 按 P 交给电脑 · 先赢 3 局'
+ $('orange').textContent=botMate()?'橙方队友 · 电脑补位':'橙方队友 · 真人'
+ updateHud()
+}
 window.onkeydown=e=>{
+ if(setting.mode===2&&!e.repeat&&['count','fight'].includes(phase)){
+  if(e.code==='KeyP'){
+   humanMate=false;tanks[1].think=0;tanks[1].observation=null;mateStatus();return
+  }
+  if(botMate()&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyJ','KeyK','KeyL','KeyI'].includes(e.code)){
+   humanMate=true;mateStatus()
+  }
+ }
  if(!['KeyI','KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK','KeyL','ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Escape'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(e.code==='Escape')pause();else if(!e.repeat){held.add(e.code);if(e.code==='KeyI'&&setting.mode&&!online())use(tanks[1])}
@@ -708,10 +725,11 @@ function ai(dt,p){
  if(p.frozen>0)return
  if(!setting.mode&&level===6)return finalDuel(dt,p)
  const skill=coop()?Math.min(4,round+1):level
+ const ally=botMate()&&p.i===1
  const speed=.57+.072*skill
  p.think-=dt
  if(p.think<=0){
-  p.think=.235-.026*skill
+  p.think=(.235-.026*skill)*(ally?.9:1)
   const mate=tanks.find(t=>t!==p&&t.team===p.team&&t.hp)
   const enemies=tanks.filter(t=>t.team!==p.team&&t.hp)
   const priority=t=>dist(p,t)+(clear(p,t)?0:4)+(t.hp<=p.damage? -3:0)
@@ -760,7 +778,7 @@ function ai(dt,p){
   p.move=evade(p,v,p.speed*speed,skill)
  }
  if(!p.move)return
- const delta=p.aim-p.gun,turn=dt*(2.25+skill*.67)
+ const delta=p.aim-p.gun,turn=dt*(2.25+skill*.67)*(ally?1.06:1)
  p.gun+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-turn,turn)
  if(p.type===3&&p.cool<=0&&clock>.72)shoot(p)
  if(clock>.72&&(p.visible||p.bank)&&Math.cos(p.gun-p.aim)>.9996&&p.cool<=0){
@@ -837,12 +855,12 @@ function step(dt){
   if(mask&16||pending&4)shoot(b)
   if(pending&1)use(b)
   pending=0
- }else if(setting.mode&&b.hp){
+ }else if(setting.mode&&!botMate()&&b.hp){
   drive(b,+held.has('ArrowRight')-held.has('ArrowLeft'),+held.has('ArrowDown')-held.has('ArrowUp'),dt)
   b.gun+=(+held.has('KeyL')-held.has('KeyJ'))*dt*3.2
   if(held.has('KeyK'))shoot(b)
  }
- for(const p of tanks)if(p.hp&&(!setting.mode&&p.i===1||p.i>=2))ai(dt,p)
+ for(const p of tanks)if(p.hp&&((!setting.mode||botMate())&&p.i===1||p.i>=2))ai(dt,p)
  if((pickupTime-=dt)<=0){if(items.length<4)dropItem();pickupTime=6}
  items=items.filter(item=>{
   const p=tanks.find(t=>t.hp&&dist(t,item)<.65)
@@ -992,7 +1010,7 @@ function draw(){
   cachedMap=document.createElement('canvas');cachedMap.width=cv.width;cachedMap.height=cv.height
   cachedMap.getContext('2d').drawImage(cv,0,0);cacheKey=setting.maps
  }
- for(const p of tanks)if(p.hp>0&&(online()?p.i===+guest():!p.i||setting.mode&&p.i===1))aimLine(p)
+ for(const p of tanks)if(p.hp>0&&(online()?p.i===+guest():!p.i||setting.mode&&!botMate()&&p.i===1))aimLine(p)
  for(const m of mines){
   circle(m.x,m.y,.22,'#181020');circle(m.x,m.y,.13,m.age<.8?'#aaa':tints[4])
   line(m.x-.09,m.y-.09,m.x+.09,m.y+.09,'#101621',.05);line(m.x+.09,m.y-.09,m.x-.09,m.y+.09,'#101621',.05)
