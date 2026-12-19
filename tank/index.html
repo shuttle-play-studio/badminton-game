@@ -19,15 +19,45 @@ aside h3{font-size:15px;margin:0}aside p{margin:0 0 14px;color:#acbcc3;font-size
 #tank0,#tank1{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0 10px}
 #tank0 button,#tank1 button{padding:8px 0;font-size:13px}#specs{white-space:pre-line;line-height:1.7;color:#cedde5}
 @media(max-width:650px){aside>div:has(#tank0),aside>div:has(#tank1){grid-column:1/-1}}
+#pads,#touchHelp{display:none}
+@media (any-pointer:coarse),(max-width:760px){
+ #touchHelp{display:block;color:#a9d6dd;font-size:13px;margin:8px 0}
+ .keys,header small{display:none}
+ header{margin:0 auto 6px;gap:3px}header h1{font-size:16px}nav{gap:5px}header button{padding:7px;font-size:13px}
+ aside{grid-template-columns:1fr 1fr}aside>div:has(#mode),aside>div:has(#pick),aside>div:has(#tank0),aside>div:has(#tank1){grid-column:1/-1}
+ #mode button:first-child{grid-column:auto}#mode button:last-child:nth-child(odd){grid-column:1/-1}
+ #tip{font-size:11px}.hud{padding:6px;gap:3px;font-size:11px;margin:0 0 5px}.player{width:40%}.player .row{gap:2px}.player small{font-size:10px}.score{font-size:15px}
+ #load{font-size:11px;margin:6px 0}
+ body:has(.playing){overflow:hidden;overscroll-behavior:none}
+ main.playing{position:fixed;inset:0;max-width:none;padding:6px;background:#0b1015;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .playing .layout{display:block}.playing aside,.playing details,.playing #room,.playing #tip{display:none}
+ .playing #pads{display:flex;align-items:center;justify-content:space-between;margin:5vh auto 0;width:96%;max-width:660px}
+ .pad{--ink:#54ebdc;position:relative;width:clamp(100px,33vw,160px);aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle,#203545 0 33%,#152331 34% 65%,#273946 66%);touch-action:none;display:grid;place-items:center}
+ .pad span{position:absolute;top:103%;color:var(--ink);white-space:nowrap;font-size:12px}
+ .pad b{width:43%;height:43%;border-radius:50%;background:var(--ink);box-shadow:0 4px 10px #0008;pointer-events:none}
+ #aimPad{--ink:#ffc35a}#aimPad.live{--ink:#ff7855;box-shadow:0 0 18px #ff785577}
+ #skillPad{padding:10px 4px;font-size:13px;color:#ffe19b;min-width:62px;touch-action:none}
+ .playing #touchHelp{text-align:center}.playing .dialog{padding:8px}.playing .dialog h2{font-size:17px}
+}
+@media (orientation:landscape) and (any-pointer:coarse),(orientation:landscape) and (max-width:760px){
+ .playing{--side:clamp(92px,17vw,170px)}
+ .playing header{position:absolute;left:6px;top:6px;width:calc(var(--side) - 12px);justify-content:center}
+ .playing header h1,.playing #touchHelp,.playing #load{display:none}
+ .playing header nav{flex-wrap:wrap;justify-content:center}
+ .playing .layout{width:min(calc(100vw - 2 * var(--side)),calc((100dvh - 58px)*1.71));margin:auto}
+ .playing .pad{position:absolute;bottom:12%;width:calc(var(--side) - 16px)}
+ #movePad{left:8px}#aimPad{right:8px}#skillPad{position:absolute;right:12px;top:8%;width:calc(var(--side) - 24px)}
+}
 </style></head>
-<body><main>
+<body><main id="shell">
 <header><h1><i>⫸</i> 折线装甲　<small>RICOCHET　/　02</small></h1><nav><button id="audio">声音 开</button><button id="pause" disabled>暂停</button><button id="back">返回车库</button></nav></header>
 <div id="room" hidden></div><div class="layout"><section>
 <div class="hud"><div class="player" style="--paint:#54ebdc"><div class="row"><b id="p0"></b><small id="hp0"></small></div><div class="health"><div class="bar" id="bar0"></div></div></div><div class="score" id="score">0 : 0</div><div class="player" style="--paint:#ff805d"><div class="row"><small id="hp1"></small><b id="p1"></b></div><div class="health"><div class="bar" id="bar1"></div></div></div></div>
 <div class="stage"><canvas id="game" width="1728" height="1008" aria-label="坦克对战地图"></canvas>
 <div id="modal" hidden><div class="dialog"><h2 id="result"></h2><p id="detail"></p><nav><button id="resume" class="hot">继续</button><button id="return">返回车库</button></nav></div></div></div>
 <div class="row" id="tip"><span id="status"></span><span id="mapInfo"></span></div>
-<div id="load"></div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
+<div id="load"></div><div id="pads"><div class="pad" id="movePad"><b id="moveKnob"></b><span>移动</span></div><button id="skillPad">特殊武器</button><div class="pad" id="aimPad"><b id="aimKnob"></b><span>瞄准 · 长按连射</span></div></div>
+<div id="touchHelp">左摇杆移动，右摇杆拖动瞄准，按住连射。推荐横屏。<br>同机双人时，橙方需外接键盘。</div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
 <details><summary>车型、武器与胜负规则</summary>
 汲能坦每次主炮击中敌车恢复 9 点生命，上限 140。脉冲坦每次主炮命中让对方主炮装填延长 0.16 秒。<br>冰冻坦首击减速 20% 持续 0.6 秒，2.5 秒内再中一发主炮则冻结 0.85 秒，期间不能移动、开炮或使用特殊武器。解冻后 2 秒免疫冰冻和减速，仍会受伤。护盾坦脱战 4 秒后每秒恢复 10 护盾，最多 40。弹射坦每次反弹多打 14 点伤害，三次反弹可打 72 点，小心自伤。速射坦适合持续压制。<br>喷火坦直线持续灼烧，遇墙截止。无人机坦瞄准敌人方向发射，三机越墙追踪，出现落点圈后可走位躲避。敌方弹丸和火焰能击落无人机。霰弹坦近距离三发齐射，狙击坦可预览更长弹道。<br>
 场上拾取彩色补给，使用右键或 I 发动。每次拾取可用两次，新的补给替换旧武器。<br>
@@ -119,13 +149,54 @@ function spawn(i){
  }
  return {i,type,team,...spec[type],x,y,gun:dir,hull:dir,r:[.355,.415,.39,.38,.39,.36,.38,.415,.37,.35,.385,.39][type],pulse:0,heal:0,slow:0,chill:0,frozen:0,immune:0,shield:type===7?40:0,regen:0,barrel:1,cool:0,hit:0,recoil:0,walk:0,weapon:0,ammo:0,utility:0,think:0,path:[]}
 }
+let stickAngle=null
+const moveStick={x:0,y:0},aimStick={x:0,y:0}
+function releaseStick(stick){
+ stick.id=null;stick.x=stick.y=0;stick.knob.style.transform=''
+ if(stick===aimStick)stick.pad.className='pad'
+}
+function clearPads(){
+ releaseStick(moveStick);releaseStick(aimStick);stickAngle=null
+}
+function heldShot(){return aimStick.id!=null&&performance.now()-aimStick.start>=180}
+function bindStick(stick,name){
+ const pad=stick.pad=$(name+'Pad'),knob=stick.knob=$(name+'Knob')
+ function drag(e){
+  if(stick.id!==e.pointerId)return
+  const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+  const d=Math.hypot(x,y),radius=r.width*.29,k=Math.min(1,radius/(d||1))
+  knob.style.transform='translate('+x*k+'px,'+y*k+'px)'
+  const scale=d<r.width*.08?0:1/d
+  stick.x=x*scale;stick.y=y*scale
+  if(stick===aimStick&&scale){stickAngle=Math.atan2(y,x);aimPoint=null}
+ }
+ pad.onpointerdown=e=>{
+  e.preventDefault()
+  if(stick.id!=null||!['count','fight'].includes(phase))return
+  unlock();pad.setPointerCapture(e.pointerId);stick.id=e.pointerId;stick.start=performance.now();drag(e)
+ }
+ pad.onpointermove=drag
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+  if(stick.id===e.pointerId){releaseStick(stick);if(guest())sendKeys()}
+ }
+ pad.oncontextmenu=e=>e.preventDefault()
+}
+bindStick(moveStick,'move');bindStick(aimStick,'aim')
+$('skillPad').onpointerdown=e=>{
+ e.preventDefault()
+ if(phase!=='fight')return
+ if(guest())sendKeys(1)
+ else{if(stickAngle!=null)tanks[0].gun=stickAngle;use(tanks[0])}
+}
 function reset(mapSeed){
+ clearPads()
  setupMap(setting.maps,mapSeed);tanks=Array.from({length:coop()?4:2},(_,i)=>spawn(i));shots=[];drones=[];fx=[];items=[];mines=[];lasers=[];pickupTime=6;tap=0;flash=0;aimPoint=null;held.clear();fire=false;clock=0;remote=[0,3142,0];pending=0
  if(setting.layout===1||setting.maps>0)dropItem()
  dropItem();dropItem()
  controls();updateHud()
 }
 function controls(){
+ $('shell').className=phase==='garage'?'':'playing'
  $('specs').textContent=tanks.slice(0,2).map(t=>classes[t.type]+'　'+spec[t.type].hp+' HP　'+t.speed+' 格/秒\n'+guide[t.type]).join('\n')
  $('mapInfo').textContent=(setting.layout?'随机':sizes[setting.maps][2])+'　'+cols+' × '+rows
  $('duo').hidden=!setting.mode||online();$('orange').textContent=setting.mode?'橙方装甲':'电脑装甲'
@@ -136,6 +207,9 @@ function controls(){
  $('back').disabled=guest()
 }
 function updateHud(){
+ const me=tanks[+guest()]
+ $('skillPad').textContent=me.ammo?special[me.weapon]+' ×'+me.ammo:'暂无补给'
+ $('skillPad').disabled=!me.ammo
  $('score').textContent=setting.mode===0?(level===6?'零界':'关 '+level):score.join(' : ')
  for(const p of tanks.slice(0,2)){
   $('p'+p.i).textContent=(p.i?(setting.mode?'P2':'电脑'):'P1')+' · '+classes[p.type]
@@ -173,6 +247,7 @@ function modal(title,desc,text,fn){
  $('result').textContent=title;$('detail').textContent=desc;$('resume').textContent=text;$('resume').onclick=fn;$('modal').hidden=false
 }
 function pause(){
+ clearPads()
  if(guest()){sendKeys(2);return}
  if(phase==='pause'){phase=oldPhase;$('modal').hidden=true;$('pause').textContent='暂停';return}
  if(!['count','fight'].includes(phase))return
@@ -186,15 +261,20 @@ window.onkeydown=e=>{
  if(e.code==='Escape')pause();else if(!e.repeat){held.add(e.code);if(e.code==='KeyI'&&setting.mode&&!online())use(tanks[1])}
 }
 window.onkeyup=e=>held.delete(e.code)
-window.onblur=()=>{if(phase!=='pause')pause();held.clear();fire=false}
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearPads();held.clear();fire=false;if(phase==='fight'||phase==='count')pause()}
+})
+window.onblur=()=>{clearPads();if(phase!=='pause')pause();held.clear();fire=false}
 function aim(e){
+ if(e.pointerType==="touch")return
+ stickAngle=null
  const r=cv.getBoundingClientRect()
  aimPoint=V(((e.clientX-r.left)*cv.width/r.width-ox)/unit,((e.clientY-r.top)*cv.height/r.height-oy)/unit)
 }
 cv.onpointermove=aim
-cv.onpointerdown=e=>{unlock();if(e.button===2){aim(e);if(guest())sendKeys(1);else{tanks[0].gun=Math.atan2(aimPoint.y-tanks[0].y,aimPoint.x-tanks[0].x);use(tanks[0])}}if(e.button===0){cv.setPointerCapture(e.pointerId);aim(e);fire=true;if(phase==='fight'){tap=.09;if(guest())sendKeys(3)}}}
+cv.onpointerdown=e=>{if(e.pointerType==="touch")return;unlock();if(e.button===2){aim(e);if(guest())sendKeys(1);else{tanks[0].gun=Math.atan2(aimPoint.y-tanks[0].y,aimPoint.x-tanks[0].x);use(tanks[0])}}if(e.button===0){cv.setPointerCapture(e.pointerId);aim(e);fire=true;if(phase==='fight'){tap=.09;if(guest())sendKeys(3)}}}
 cv.onlostpointercapture=()=>fire=false
-window.onpointerup=()=>fire=false
+window.onpointerup=e=>{if(e.pointerType!=="touch")fire=false}
 cv.oncontextmenu=e=>e.preventDefault()
 function solid(x,y){return grid[y]?.[x]!==0}
 function free(x,y,r){
@@ -695,6 +775,7 @@ function ai(dt,p){
  if(p.move.left!=null)p.move.left-=stepTime*p.speed
 }
 function scoring(){
+ clearPads()
  const alive=[0,1].map(n=>tanks.some(t=>t.team===n&&t.hp>0))
  winner=alive[0]===alive[1]?-1:alive[0]?0:1
  if(winner!==-1)score[winner]++
@@ -744,9 +825,10 @@ function step(dt){
   p.flame=Math.max(0,(p.flame||0)-dt);p.utility-=dt;p.cool=Math.max(0,p.cool-dt);p.hit=Math.max(0,p.hit-dt);p.recoil=Math.max(0,p.recoil-dt)}
  const [a,b]=tanks
  if(a.hp){
-  drive(a,+held.has('KeyD')-held.has('KeyA'),+held.has('KeyS')-held.has('KeyW'),dt)
-  if(aimPoint)a.gun=Math.atan2(aimPoint.y-a.y,aimPoint.x-a.x)
-  if(fire||tap>0){if(a.cool<=0){shoot(a);tap=0}else tap-=dt}
+  drive(a,moveStick.x+held.has('KeyD')-held.has('KeyA'),moveStick.y+held.has('KeyS')-held.has('KeyW'),dt)
+  if(stickAngle!=null)a.gun=stickAngle
+  else if(aimPoint)a.gun=Math.atan2(aimPoint.y-a.y,aimPoint.x-a.x)
+  if(fire||heldShot()||tap>0){if(a.cool<=0){shoot(a);tap=0}else tap-=dt}
  }
  if(b.hp&&online()){
   const [mask,angle]=remote
@@ -943,8 +1025,8 @@ function draw(){
 }
 function sendKeys(action=0){
  if(!guest()||!lan.paired||lan.ws.readyState!==1)return
- const b=tanks[1],mask=+held.has('KeyA')+2*held.has('KeyD')+4*held.has('KeyW')+8*held.has('KeyS')+16*fire
- const angle=aimPoint?Math.atan2(aimPoint.y-b.y,aimPoint.x-b.x):b.gun
+ const b=tanks[1],mask=+(moveStick.x<-.38||held.has('KeyA'))+2*(moveStick.x>.38||held.has('KeyD'))+4*(moveStick.y<-.38||held.has('KeyW'))+8*(moveStick.y>.38||held.has('KeyS'))+16*(fire||heldShot())
+ const angle=stickAngle!=null?stickAngle:aimPoint?Math.atan2(aimPoint.y-b.y,aimPoint.x-b.x):b.gun
  lan.ws.send(JSON.stringify([mask,Math.round(angle*1000),action]))
 }
 function sync(t){
@@ -967,6 +1049,7 @@ function receive(m){
  ;({phase,score,round,winner,count,clock,tanks,items,mines,lasers,drones,shots,fx}=m)
  if(Array.isArray(shots[0]))shots=shots.map(([x,y,vx,vy,owner,bounces,missile,kind])=>({x,y,vx,vy,owner,bounces,missile,kind}))
  if(changed||refresh){
+  if(phase!=='fight')clearPads()
   if(phase!=='fight'){held.clear();fire=false}
   controls();$('status').textContent=m.status
   $('modal').hidden=true;$('pause').disabled=!['fight','count','pause'].includes(phase)
@@ -1013,6 +1096,7 @@ function connect(){
 }
 let prev=0,acc=0
 function loop(t){
+ if(aimStick.id!=null&&heldShot()&&aimStick.pad.className==='pad')aimStick.pad.className='pad live'
  acc+=Math.min((t-prev)/1000,.06);prev=t
  while(acc>=1/240){step(1/240);acc-=1/240}
  if(lan)sync(t)
