@@ -48,6 +48,15 @@ aside h3{font-size:15px;margin:0}aside p{margin:0 0 14px;color:#acbcc3;font-size
  .playing .pad{position:absolute;bottom:12%;width:calc(var(--side) - 16px)}
  #movePad{left:8px}#aimPad{right:8px}#skillPad{position:absolute;right:12px;top:8%;width:calc(var(--side) - 24px)}
 }
+#ultBar{color:#ffda89;font-size:14px;font-weight:bold;margin-top:9px;white-space:pre-line}
+#powers{display:grid;gap:6px}#ultPad{background:#fac459;color:#19171a;padding:10px 3px;font-size:13px;touch-action:none}
+#ultPad:disabled{opacity:.8;background:#24374a;color:white}
+@media (any-pointer:coarse),(max-width:760px){.playing #ultBar{display:none}}
+@media (orientation:landscape) and (any-pointer:coarse),(orientation:landscape) and (max-width:760px){
+ #powers{position:absolute;right:8px;top:3%;width:calc(var(--side) - 16px)}
+ #powers #skillPad{position:static;width:100%}
+ #powers button,#powers #skillPad{padding:6px 1px}
+}
 </style></head>
 <body><main id="shell">
 <header><h1><i>⫸</i> 折线装甲　<small>RICOCHET　/　02</small></h1><nav><button id="audio">声音 开</button><button id="pause" disabled>暂停</button><button id="back">返回车库</button></nav></header>
@@ -56,10 +65,10 @@ aside h3{font-size:15px;margin:0}aside p{margin:0 0 14px;color:#acbcc3;font-size
 <div class="stage"><canvas id="game" width="1728" height="1008" aria-label="坦克对战地图"></canvas>
 <div id="modal" hidden><div class="dialog"><h2 id="result"></h2><p id="detail"></p><nav><button id="resume" class="hot">继续</button><button id="return">返回车库</button></nav></div></div></div>
 <div class="row" id="tip"><span id="status"></span><span id="mapInfo"></span></div>
-<div id="load"></div><div id="pads"><div class="pad" id="movePad"><b id="moveKnob"></b><span>移动</span></div><button id="skillPad">特殊武器</button><div class="pad" id="aimPad"><b id="aimKnob"></b><span>瞄准 · 长按连射</span></div></div>
-<div id="touchHelp">左摇杆移动，右摇杆拖动瞄准，按住连射。推荐横屏。<br>双人合作自动配电脑队友，外接键盘可接管橙方。</div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
-<details><summary>车型、武器与胜负规则</summary>
-汲能坦每次主炮击中敌车恢复 9 点生命，上限 140。脉冲坦每次主炮命中让对方主炮装填延长 0.16 秒。<br>冰冻坦首击减速 20% 持续 0.6 秒，2.5 秒内再中一发主炮则冻结 0.85 秒，期间不能移动、开炮或使用特殊武器。解冻后 2 秒免疫冰冻和减速，仍会受伤。护盾坦脱战 4 秒后每秒恢复 10 护盾，最多 40。弹射坦每次反弹多打 14 点伤害，三次反弹可打 72 点，小心自伤。速射坦适合持续压制。<br>喷火坦直线持续灼烧，遇墙截止。无人机坦瞄准敌人方向发射，三机越墙追踪，出现落点圈后可走位躲避。敌方弹丸和火焰能击落无人机。霰弹坦近距离三发齐射，狙击坦可预览更长弹道。<br>
+<div id="ultBar"></div><div id="load"></div><div id="pads"><div class="pad" id="movePad"><b id="moveKnob"></b><span>移动</span></div><div id="powers"><button id="ultPad">大招</button><button id="skillPad">特殊武器</button></div><div class="pad" id="aimPad"><b id="aimKnob"></b><span>瞄准 · 长按连射</span></div></div>
+<div id="touchHelp">点大招按钮发动技能。左摇杆移动，右摇杆拖动瞄准，按住连射。推荐横屏。<br>双人合作自动配电脑队友，外接键盘可接管橙方。</div><div class="keys"><span><kbd>W A S D</kbd> 移动</span><span>鼠标瞄准 · 左键连射 · 右键特殊武器</span><span><kbd>Esc</kbd> 暂停</span><span id="duo">橙方　方向键移动 · <kbd>J L</kbd> 转炮塔 · <kbd>K</kbd> 开火 · <kbd>I</kbd> 特殊</span></div>
+<details><summary>车型、大招与胜负规则</summary>每局开战 2 秒后可开大。蓝方按 Q，橙方按 O，手机点大招按钮。金色光环表示生效中。冷却从发动时计算，主炮仍须自行开火。<br>
+汲能坦每次主炮击中敌车恢复 9 点生命，上限 135。脉冲坦每次主炮命中让对方主炮装填延长 0.16 秒。<br>冰冻坦首击减速 20% 持续 0.6 秒，2.5 秒内再中一发主炮则冻结 0.85 秒，期间不能移动、开炮或使用特殊武器。解冻后 2 秒免疫冰冻和减速，仍会受伤。护盾坦脱战 4 秒后每秒恢复 10 护盾，最多 40。弹射坦每次反弹多打 14 点伤害，三次反弹可打 72 点，小心自伤。速射坦适合持续压制。<br>喷火坦直线持续灼烧，遇墙截止。无人机坦瞄准敌人方向发射，三机越墙追踪，出现落点圈后可走位躲避。敌方弹丸和火焰能击落无人机。霰弹坦近距离三发齐射，狙击坦可预览更长弹道。<br>
 场上拾取彩色补给，使用右键或 I 发动。每次拾取可用两次，新的补给替换旧武器。<br>
 L 激光　瞬间沿直线命中，遇墙停止。S 散弹　扇形发射五枚小弹。M 导弹　追踪最近敌人，碰墙后停止追踪。X 地雷　原地布设，0.8 秒后生效。<br>
 每发普通炮弹最多反弹三次，第四次撞墙消失。反弹后可命中自己。弹丸相撞一起爆炸，激光和地雷不参与对消。合作模式队友免伤。<br>
@@ -77,8 +86,36 @@ L 激光　瞬间沿直线命中，遇墙停止。S 散弹　扇形发射五枚�
 <script>
 'use strict'
 const $=id=>document.getElementById(id),cv=$('game'),ctx=cv.getContext('2d'),PI=Math.PI,TAU=PI*2
-const colors=['#54ebdc','#ff805d','#db89ff','#ff639d'],classes=['轻坦','重坦','喷火坦','无人机坦','霰弹坦','狙击坦','冰冻坦','护盾坦','弹射坦','速射坦','汲能坦','脉冲坦'],spec=[{hp:99,speed:6,rate:3,damage:28},{hp:198,speed:4,rate:2,damage:29},{hp:100,speed:4.15,rate:10,damage:4.5},{hp:145,speed:4.8,rate:1/2.5,damage:27},{hp:125,speed:4.9,rate:1.5,damage:13},{hp:145,speed:4.4,rate:1.2,damage:71},{hp:125,speed:5,rate:2.4,damage:26},{hp:133,speed:4.2,rate:2,damage:27},{hp:142,speed:5,rate:2.2,damage:30},{hp:101,speed:5.8,rate:6,damage:11},{hp:140,speed:5,rate:2,damage:30},{hp:138,speed:4.8,rate:2,damage:34}]
-const guide=['每秒 3 发，每发 28','每秒 2 发，每发 29','喷射 3.8 格，每秒 45 伤害','每 2.5 秒起飞三架，每枚 27','每秒 1.5 轮，三枚各 13','每秒 1.2 发，单发 71，延长瞄准线','每发 26，2.5 秒内两击冻结 0.85 秒','每发 27，护盾 40，脱战 4 秒后恢复','直击 30，每次反弹额外增加 14','双管交替开火，每秒 6 发，每发 11','主炮命中敌车恢复 9 生命，每发 30','每发 34，延迟敌人装填 0.16 秒']
+const colors=['#54ebdc','#ff805d','#db89ff','#ff639d'],classes=['轻坦','重坦','喷火坦','无人机坦','霰弹坦','狙击坦','冰冻坦','护盾坦','弹射坦','速射坦','汲能坦','脉冲坦'],spec=[{hp:103,speed:6,rate:3,damage:28},{hp:206,speed:4,rate:2,damage:31},{hp:94,speed:4.05,rate:10,damage:4.5},{hp:145,speed:4.8,rate:1/2.5,damage:27},{hp:122,speed:4.9,rate:1.5,damage:13},{hp:152,speed:4.4,rate:1.2,damage:71},{hp:132,speed:5,rate:2.4,damage:26},{hp:119,speed:4.2,rate:2,damage:27},{hp:142,speed:5,rate:2.2,damage:30},{hp:101,speed:5.8,rate:6,damage:11},{hp:135,speed:5,rate:2,damage:30},{hp:144,speed:4.8,rate:2,damage:34}]
+const guide=['每秒 3 发，每发 28','每秒 2 发，每发 31','喷射 3.8 格，每秒 45 伤害','每 2.5 秒起飞三架，每枚 27','每秒 1.5 轮，三枚各 13','每秒 1.2 发，单发 71，延长瞄准线','每发 26，2.5 秒内两击冻结 0.85 秒','每发 27，护盾 40，脱战 4 秒后恢复','直击 30，每次反弹额外增加 14','双管交替开火，每秒 6 发，每发 11','主炮命中敌车恢复 9 生命，每发 30','每发 34，延迟敌人装填 0.16 秒']
+const ults=[
+ ['疾风突袭',9,4,'移速提高 30%，射速提高 45%'],
+ ['钢铁堡垒',10,4,'受到的伤害降低 55%'],
+ ['烈焰长枪',15,1.6,'火焰延长至 4.5 格并加宽'],
+ ['蜂群轰炸',14,3,'立即装填，出动五架无人机'],
+ ['弹幕风暴',15,1.8,'三发霰弹变为五发'],
+ ['破甲重炮',12,3,'立即装填，主炮额外造成 19 伤害'],
+ ['极寒领域',11,2.8,'主炮单次命中即可冻结，免控仍有效'],
+ ['能量重启',16,3,'恢复 25 护盾，暂时减伤 15%'],
+ ['黄金折射',11,3,'每发额外造成 8 伤害，反弹后再加 12'],
+ ['火力过载',12,2.6,'主炮射速提高 70%'],
+ ['生命汲取',15,2,'立即恢复 12 生命，主炮命中回血翻倍'],
+ ['电磁干扰',11,3,'主炮命中延迟装填 0.45 秒']
+]
+function ultimate(p){
+ if(phase!=='fight'||!p.hp||p.frozen||p.cd>0)return
+ const [,cd,duration]=ults[p.type]
+ p.cd=cd;p.power=duration
+ if(p.type===7)p.shield=Math.min(40,p.shield+25)
+ if(p.type===10)p.hp=Math.min(spec[p.type].hp,p.hp+12)
+ if(p.type===3||p.type===5)p.cool=0
+ burst(p.x,p.y,'#ffe47c',18,4);tone(390,1100,.24);updateHud()
+}
+function autoUlt(p){
+ const t=nearest(p);if(!t)return
+ const d=dist(p,t),see=clear(p,t)
+ if(p.type===7?p.shield<=12:p.type===10?p.hp<=spec[p.type].hp-20:p.type===1?p.hit>0||see&&d<4:p.type===3?p.cool>1:p.type===8?see||p.bank:see&&d<([7,5,5,10,4,14,7,6,9,7,6,7][p.type])&&p.cool<.35)ultimate(p)
+}
 let drones=[]
 const sizes=[[19,11,'训练仓'],[25,15,'交叉货场'],[33,19,'钢铁迷城']]
 let setting={mode:0,layout:0,maps:0,tank0:0,tank1:1},cols,rows,grid,walls,unit,ox,oy,tanks,shots,fx,score=[0,0],phase='garage',clock=0,count=0,round=0,fire=false,sound=true,audio=null,tap=0,aimPoint=null,held=new Set(),path=[],rethink=0,flash=0,oldPhase='',winner
@@ -149,7 +186,7 @@ function spawn(i){
   for(let j=1;j<rows-1;j++)if(!solid(Math.floor(x),j))candidates.push(j+.5)
   y=i%2?candidates.at(-2):candidates[1]
  }
- return {i,type,team,...spec[type],x,y,gun:dir,hull:dir,r:[.355,.415,.39,.38,.39,.36,.38,.415,.37,.35,.385,.39][type],pulse:0,heal:0,slow:0,chill:0,frozen:0,immune:0,shield:type===7?40:0,regen:0,barrel:1,cool:0,hit:0,recoil:0,walk:0,weapon:0,ammo:0,utility:0,think:0,path:[]}
+ return {i,type,team,...spec[type],x,y,gun:dir,hull:dir,r:[.355,.415,.39,.38,.39,.36,.38,.415,.37,.35,.385,.39][type],pulse:0,heal:0,cd:2,power:0,slow:0,chill:0,frozen:0,immune:0,shield:type===7?40:0,regen:0,barrel:1,cool:0,hit:0,recoil:0,walk:0,weapon:0,ammo:0,utility:0,think:0,path:[]}
 }
 let stickAngle=null
 const moveStick={x:0,y:0},aimStick={x:0,y:0}
@@ -199,7 +236,7 @@ function reset(mapSeed){
 }
 function controls(){
  $('shell').className=phase==='garage'?'':'playing'
- $('specs').textContent=tanks.slice(0,2).map(t=>classes[t.type]+'　'+spec[t.type].hp+' HP　'+t.speed+' 格/秒\n'+guide[t.type]).join('\n')
+ $('specs').textContent=tanks.slice(0,2).map(t=>classes[t.type]+'　'+spec[t.type].hp+' HP　'+t.speed+' 格/秒\n'+guide[t.type]+'\n★ '+ults[t.type][0]+' · 冷却 '+ults[t.type][1]+' 秒\n'+ults[t.type][3]+'（'+ults[t.type][2]+' 秒）').join('\n')
  $('mapInfo').textContent=(setting.layout?'随机':sizes[setting.maps][2])+'　'+cols+' × '+rows
  $('duo').hidden=!setting.mode||online();$('orange').textContent=botMate()?'橙方队友 · 电脑补位':setting.mode?'橙方装甲':'电脑装甲'
  $('pick').hidden=setting.mode!==0;stages()
@@ -208,7 +245,23 @@ function controls(){
  $('go').textContent=guest()?'等待房主开始':online()&&!lan?.paired?'等待另一位玩家':'开始对战　▶'
  $('back').disabled=guest()
 }
+function ultHud(){
+ const me=tanks[+guest()]
+ const state=p=>!p.hp?'已击毁':p.power?'生效 '+p.power.toFixed(1)+'s':p.cd?Math.ceil(p.cd)+'s':p.frozen?'冻结':'就绪'
+ const info=p=>ults[p.type][0]+' · '+state(p)
+ const str='Q '+info(me)+(!online()&&setting.mode&&!botMate()?'　　 O '+info(tanks[1]):'')
+ if($('ultBar').textContent!==str)$('ultBar').textContent=str
+ const label=me.cd||me.power?state(me):ults[me.type][0]
+ if($('ultPad').textContent!==label)$('ultPad').textContent=label
+ $('ultPad').disabled=!!(me.cd||me.frozen||!me.hp||phase!=='fight')
+}
+function pressUlt(){
+ if(phase!=='fight')return
+ if(guest())sendKeys(4);else ultimate(tanks[0])
+}
+$('ultPad').onpointerdown=e=>{e.preventDefault();pressUlt()}
 function updateHud(){
+ ultHud()
  const me=tanks[+guest()]
  $('skillPad').textContent=me.ammo?special[me.weapon]+' ×'+me.ammo:'暂无补给'
  $('skillPad').disabled=!me.ammo
@@ -265,6 +318,11 @@ function mateStatus(){
  updateHud()
 }
 window.onkeydown=e=>{
+ if(!e.repeat&&e.code==='KeyQ'){pressUlt();return}
+ if(!e.repeat&&e.code==='KeyO'&&setting.mode&&!online()){
+  if(botMate()&&phase==='fight'){humanMate=true;mateStatus()}
+  ultimate(tanks[1]);return
+ }
  if(setting.mode===2&&!e.repeat&&['count','fight'].includes(phase)){
   if(e.code==='KeyP'){
    humanMate=false;tanks[1].think=0;tanks[1].observation=null;mateStatus();return
@@ -301,6 +359,7 @@ function free(x,y,r){
 function drive(p,x,y,dt){
  const mag=Math.hypot(x,y);if(!mag)return
  if(p.frozen>0)return
+ if(p.power&&p.type===0)dt*=1.3
  if(p.slow>0)dt*=.8
  const dx=x/mag*p.speed*dt,dy=y/mag*p.speed*dt,other=tanks[1-p.i]
  function open(a,b){return free(a,b,p.r)&&tanks.every(q=>q===p||!q.hp||Math.hypot(a-q.x,b-q.y)>=p.r+q.r)}
@@ -323,14 +382,14 @@ function lockOn(p){
 function flameEnd(p){
  const x=Math.cos(p.gun),y=Math.sin(p.gun)
  let d=0
- while(d<3.799&&free(p.x+x*(d+.04),p.y+y*(d+.04),.02))d+=.04
+ while(d<(p.power?4.499:3.799)&&free(p.x+x*(d+.04),p.y+y*(d+.04),.02))d+=.04
  return d
 }
 function scorch(p){
  const x=Math.cos(p.gun),y=Math.sin(p.gun),len=flameEnd(p)
  function inside(t,r){
   const dx=t.x-p.x,dy=t.y-p.y,d=dx*x+dy*y
-  return d>0&&d<len+r&&Math.abs(dx*y-dy*x)<r+.17&&clear(p,t)
+  return d>0&&d<len+r&&Math.abs(dx*y-dy*x)<r+(p.power?.32:.17)&&clear(p,t)
  }
  for(const t of tanks)if(t.hp&&t.team!==p.team&&inside(t,t.r))harm(t,p.damage)
  for(const u of drones)if(tanks[u.owner].team!==p.team&&inside(u,.18))u.dead=true
@@ -361,16 +420,16 @@ function fly(dt){
 function shoot(p){
  if(p.frozen>0)return
  if(p.cool>1e-8)return
- p.cool=1/p.rate;p.recoil=.12
+ p.cool=1/p.rate/(p.power?(p.type===9?1.7:p.type===0?1.45:1):1);p.recoil=.12
  const x=Math.cos(p.gun),y=Math.sin(p.gun)
  if(p.type===2){scorch(p);return}
  if(p.type===3){
   const t=lockOn(p);if(!t)return
-  for(const wing of [-1,0,1])drones.push({x:p.x-y*wing*.32,y:p.y+x*wing*.32,owner:p.i,target:t.i,age:0,wing,speed:9+wing*1.2})
+  for(const wing of (p.power?[-1,-.5,0,.5,1]:[-1,0,1]))drones.push({x:p.x-y*wing*.32,y:p.y+x*wing*.32,owner:p.i,target:t.i,age:0,wing,speed:9+wing*1.2})
   tone(310,920,.28);return
  }
  const off=p.type===9?(p.barrel*=-1)*.098:0
- for(const a of p.type===4?[-.17,0,.17]:[0])shots.push({x:p.x-y*off,y:p.y+x*off,vx:Math.cos(p.gun+a)*bulletSpeed,vy:Math.sin(p.gun+a)*bulletSpeed,owner:p.i,bounces:0,age:0,damage:p.damage,kind:p.type})
+ for(const a of p.type===4?(p.power?[-.32,-.16,0,.16,.32]:[-.17,0,.17]):[0])shots.push({x:p.x-y*off,y:p.y+x*off,vx:Math.cos(p.gun+a)*bulletSpeed,vy:Math.sin(p.gun+a)*bulletSpeed,owner:p.i,bounces:0,age:0,damage:p.damage+(p.power&&p.type===5?19:0),boost:!!p.power,kind:p.type})
  burst(p.x+x*.58,p.y+y*.58,'#ffda81',7);tone(p.type?140:195,42,.15)
 }
 // Trace each step to the first tile boundary. A corner reverses both axes in one bounce.
@@ -399,6 +458,7 @@ function advance(b,dt,preview=false){
  return true
 }
 function harm(p,dmg){
+ if(p.power)dmg*=p.type===1?.45:p.type===7?.85:1
  if(p.type===7){
   const absorbed=Math.min(p.shield,dmg)
   p.shield-=absorbed;dmg-=absorbed;p.regen=4
@@ -460,14 +520,14 @@ function projectiles(dt){
  }
  for(const b of shots)if(!b.dead)for(const p of tanks){
   if(!p.hp||(p.i===b.owner?!b.bounces:p.team===tanks[b.owner].team))continue
-  if(dist(p,b)<p.r+.068){harm(p,b.damage+(b.kind===8?14*b.bounces:0))
+  if(dist(p,b)<p.r+.068){harm(p,b.damage+(b.kind===8?14*b.bounces+(b.boost?(b.bounces?20:8):0):0))
    const shooter=tanks[b.owner]
    if(b.kind===10&&shooter.hp&&p.team!==shooter.team){
-    shooter.hp=Math.min(spec[10].hp,shooter.hp+9);shooter.heal=.22;updateHud()
+    shooter.hp=Math.min(spec[10].hp,shooter.hp+(b.boost?18:9));shooter.heal=.22;updateHud()
    }
-   if(b.kind===11&&p.team!==shooter.team){p.cool+=.16;p.pulse=.16}
+   if(b.kind===11&&p.team!==shooter.team){p.cool+=b.boost?.45:.16;p.pulse=b.boost?.45:.16}
    if(b.kind===6&&p.hp&&p.i!==b.owner&&!p.immune&&!p.frozen){
-    if(p.chill>0){
+    if(p.chill>0||b.boost){
      p.chill=p.slow=p.flame=0;p.frozen=.85;p.think=0;p.observation=null;p.seen=null
      burst(p.x,p.y,'#a0efff',20);tone(1100,410,.18)
     }else{p.slow=.6;p.chill=2.5}
@@ -715,7 +775,7 @@ function finalDuel(dt,p){
    }
   }
   if(o.hp&&p.cool<=1e-8){
-   const angle=p.type===2?(visible&&d<4.16?Math.atan2(dy,dx):null):p.type===3?Math.atan2(dy,dx):p.block??firingSolution(p,o,path)
+   const angle=p.type===2?(visible&&d<(p.power?4.86:4.16)?Math.atan2(dy,dx):null):p.type===3?Math.atan2(dy,dx):p.block??firingSolution(p,o,path)
    if(angle!==null){p.gun=angle;shoot(p);p.think=Math.min(.05,p.cool)}
   }
  }
@@ -723,6 +783,7 @@ function finalDuel(dt,p){
 }
 function ai(dt,p){
  if(p.frozen>0)return
+ if(!p.cd&&p.think<=0)autoUlt(p)
  if(!setting.mode&&level===6)return finalDuel(dt,p)
  const skill=coop()?Math.min(4,round+1):level
  const ally=botMate()&&p.i===1
@@ -785,7 +846,7 @@ function ai(dt,p){
   const o=tanks[p.observation.i]
   if(o.hp&&(!p.visible||clear(p,o))){
    if(p.visible&&p.ammo&&p.weapon!==4&&(p.weapon!==2||dist(p,o)<4))use(p)
-   if(p.type===2){if(p.visible&&dist(p,o)<4.16)shoot(p)}else if(p.type!==3){shoot(p);p.cool+=(.39-.07*skill)*(p.type===9?.25:1)}
+   if(p.type===2){if(p.visible&&dist(p,o)<(p.power?4.86:4.16))shoot(p)}else if(p.type!==3){shoot(p);p.cool+=(.39-.07*skill)*(p.type===9?.25:1)}
   }
  }
  const stepTime=Math.min(dt*speed,(p.move.left??Infinity)/p.speed)
@@ -828,6 +889,7 @@ function step(dt){
  }
  clock+=dt
  for(const p of tanks){
+  p.cd=Math.max(0,p.cd-dt);p.power=Math.max(0,p.power-dt)
   p.pulse=Math.max(0,p.pulse-dt);p.heal=Math.max(0,p.heal-dt)
   p.chill=p.chill<=dt+1e-8?0:p.chill-dt
   p.immune=p.immune<=dt+1e-8?0:p.immune-dt
@@ -852,6 +914,7 @@ function step(dt){
   const [mask,angle]=remote
   drive(b,((mask>>1)&1)-(mask&1),((mask>>3)&1)-((mask>>2)&1),dt)
   b.gun=angle/1000
+  if(pending&8)ultimate(b)
   if(mask&16||pending&4)shoot(b)
   if(pending&1)use(b)
   pending=0
@@ -977,6 +1040,10 @@ function tank(p){
  circle(0,0,.125,dark);line(-.06,-.05,.06,.05,'#ffffff85',.034)
  if(p.hit>0)circle(0,0,.42,'#ffffff8f')
  ctx.restore()
+ if(p.power){
+  ring(p.x,p.y,.56,'#ffd05b',.042)
+  for(let i=0;i<3;i++)circle(p.x+.56*Math.cos(clock*5+i*TAU/3),p.y+.56*Math.sin(clock*5+i*TAU/3),.062,'#fff0ae')
+ }
  if(p.heal>0)ring(p.x,p.y,.62-p.heal,'#94ff8f',.07)
  if(p.pulse>0)ring(p.x,p.y,.62-p.pulse,'#e195ff',.07)
  if(p.chill||p.frozen||p.immune){
@@ -1104,7 +1171,7 @@ function connect(){
   else if(r.paired&&online()&&Array.isArray(m)){
    remote=m
    if(m[2]===2)pause()
-   else if(phase==='fight')pending|=m[2]===3?4:m[2]
+   else if(phase==='fight')pending|=m[2]===4?8:m[2]===3?4:m[2]
   }
  }
  ws.onclose=()=>{
@@ -1114,6 +1181,7 @@ function connect(){
 }
 let prev=0,acc=0
 function loop(t){
+ if(phase!=='garage')ultHud()
  if(aimStick.id!=null&&heldShot()&&aimStick.pad.className==='pad')aimStick.pad.className='pad live'
  acc+=Math.min((t-prev)/1000,.06);prev=t
  while(acc>=1/240){step(1/240);acc-=1/240}
